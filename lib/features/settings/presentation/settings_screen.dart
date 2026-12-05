@@ -6,9 +6,32 @@ import 'package:orbit_planner/features/settings/domain/app_settings.dart';
 import 'package:orbit_planner/features/settings/presentation/view_models/settings_view_model.dart';
 import 'package:orbit_planner/features/tasks/presentation/view_models/tasks_view_model.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+final Uri _privacyPolicyUrl = Uri.parse(
+  'https://basmalamohamed2.github.io/orbit_planner/privacy.html',
+);
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _openPrivacyPolicy(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        _privacyPolicyUrl,
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Couldn’t open the privacy policy')),
+      );
+    }
+  }
 
   Future<bool> _confirm(
     BuildContext context, {
@@ -208,6 +231,15 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: settings.resetOnboarding,
+                  ),
+                  ListTile(
+                    title: Text('Privacy policy', style: text.titleMedium),
+                    subtitle: Text(
+                      'How Orbit Planner treats your data',
+                      style: text.bodySmall,
+                    ),
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: () => _openPrivacyPolicy(context),
                   ),
                 ],
               ),
